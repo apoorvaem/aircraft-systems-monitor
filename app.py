@@ -10,6 +10,9 @@ from simulator.fuel_system import FuelSystem
 # Import the ElectricalSystem class to allow the application to interaction with the simulated aircraft electrical system.
 from simulator.electrical_system import ElectricalSystem
 
+# Import the SystemController class to coordinate interactions between the aircraft systems.
+from simulator.system_controller import SystemController
+
 # Creates an Engine object so the application will have an engine to monitor.
 # session_state keeps the same Engine object between each run of the application in Streamlit.
 if "engine" not in st.session_state:
@@ -31,6 +34,13 @@ if "electrical_system" not in st.session_state:
 
 electrical_system = st.session_state.electrical_system
 
+# Creates a SystemController object so the apllication can coordinate interactions and dependencies between the aircraft systems.
+# session_state keeps the same SystemController object between each run of the application in Streamlit.
+if "system_controller" not in st.session_state:
+    st.session_state.system_controller = SystemController(engine, fuel_system, electrical_system)
+
+system_controller = st.session_state.system_controller
+
 # Configure settings for the Streamlit webpage.
 st.set_page_config(
     page_title = "Aircraft Systems Monitor",
@@ -38,13 +48,13 @@ st.set_page_config(
 )
 
 # Display the title of the application.
-st.title("Aircraft System Monitor")
+st.title("Aircraft Systems Monitor")
 
 # Brief description of the application's purpose.
 st.write("An interactive aircraft systems monitoring and failure analysis program.")
 
 # Creates a section to display the current status of the systems.
-st.header("Aircraft System Status")
+st.header("Aircraft Systems Status")
 
 # Each column is stored in a variable to later add information to each one.
 col1, col2, col3 = st.columns(3)
@@ -124,9 +134,17 @@ with col3:
     # Creates a button that activates the simulated electrical power failure.
     if st.button("Simulate Power Failure"):
         electrical_system.power_failure()
+
+        # Check whether the electrical power failure affects the other aircraft systems.
+        system_controller.check_dependencies()
+
         st.rerun()
 
     # Creates a button that returns the electrical system to its normal state.
     if st.button("Reset Electrical System"):
         electrical_system.reset()
+
+        # Check whether restoring electrical power also restores the individual aircraft systems.
+        system_controller.check_dependencies()
+
         st.rerun()
