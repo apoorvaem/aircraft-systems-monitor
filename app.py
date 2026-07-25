@@ -5,7 +5,11 @@ import streamlit as st
 from simulator.engine import Engine
 
 # Creates an Engine object so the application will have an engine to monitor.
-engine = Engine()
+# session_state keeps the same Engine object between each run of the application in Streamlit.
+if "engine" not in st.session_state:
+    st.session_state.engine = Engine()
+
+engine = st.session_state.engine
 
 # Configure settings for the Streamlit webpage.
 st.set_page_config(
@@ -39,7 +43,20 @@ with col1:
     st.write(f"Speed: {engine.rpm} RPM")
 
     # Display the engine's current status from the Engine object.
-    st.success(engine.status)
+    if engine.status == "NORMAL":
+        st.success(engine.status)
+    else:
+        st.error(engine.status)
+
+    # Creates a button that activates the simulated overheating.
+    if st.button("Simulate Engine Overheat"):
+        engine.overheat()
+        st.rerun()
+
+    # Creates a button that returns the engine to normal state.
+    if st.button("Reset Engine"):
+        engine.reset()
+        st.rerun()
 
 # Display the fuel system status in the second column.
 with col2:
