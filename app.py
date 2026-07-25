@@ -7,6 +7,9 @@ from simulator.engine import Engine
 # Import the FuelSystem class to allow the application to interact with the simulated aircraft fuel system.
 from simulator.fuel_system import FuelSystem
 
+# Import the ElectricalSystem class to allow the application to interaction with the simulated aircraft electrical system.
+from simulator.electrical_system import ElectricalSystem
+
 # Creates an Engine object so the application will have an engine to monitor.
 # session_state keeps the same Engine object between each run of the application in Streamlit.
 if "engine" not in st.session_state:
@@ -20,6 +23,13 @@ if "fuel_system" not in st.session_state:
     st.session_state.fuel_system = FuelSystem()
 
 fuel_system = st.session_state.fuel_system
+
+# Creates an ElectricalSystem object so the application has an electrical system to monitor.
+# session_state keeps the same ElectricalSystem object between each run of the application in Streamlit.
+if "electrical_system" not in st.session_state:
+    st.session_state.electrical_system = ElectricalSystem()
+
+electrical_system = st.session_state.electrical_system
 
 # Configure settings for the Streamlit webpage.
 st.set_page_config(
@@ -99,4 +109,24 @@ with col2:
 # Display the electrical system status in the third column.
 with col3:
     st.subheader("Electrical System")
-    st.success("NORMAL")
+
+    # Display the current electrical system voltage.
+    st.write(f"Voltage: {electrical_system.voltage} V")
+
+    # Display the electrical system's current status.
+    if electrical_system.status == "NORMAL":
+        st.success(electrical_system.status)
+    elif electrical_system.status == "WARNING":
+        st.warning(electrical_system.status)
+    else:
+        st.error(electrical_system.status)
+
+    # Creates a button that activates the simulated electrical power failure.
+    if st.button("Simulate Power Failure"):
+        electrical_system.power_failure()
+        st.rerun()
+
+    # Creates a button that returns the electrical system to its normal state.
+    if st.button("Reset Electrical System"):
+        electrical_system.reset()
+        st.rerun()
