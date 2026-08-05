@@ -1,6 +1,9 @@
 # Use st as a shorter name for Streamlit.
 import streamlit as st
 
+# Import EventLogger class to allow the application to display the time and messages associated with events.
+from simulator.event_logger import EventLogger
+
 # Import Engine class to allow the application to interact with the simulated aircraft engine.
 from simulator.engine import Engine
 
@@ -12,6 +15,18 @@ from simulator.electrical_system import ElectricalSystem
 
 # Import the SystemController class to coordinate interactions between the aircraft systems.
 from simulator.system_controller import SystemController
+
+# Creates an EventLogger object so the application will have an event log to monitor.
+# session_state keeps the same EventLogger object between each run of the application in Streamlit.
+if "event_logger" not in st.session_state:
+    st.session_state.event_logger = EventLogger()
+
+event_logger = st.session_state.event_logger
+
+if not event_logger.events:
+    event_logger.log_event(
+        "Aircraft systems monitoring active."
+    )
 
 # Creates an Engine object so the application will have an engine to monitor.
 # session_state keeps the same Engine object between each run of the application in Streamlit.
@@ -81,11 +96,21 @@ with col1:
     # Creates a button that activates the simulated overheating.
     if st.button("Simulate Engine Overheat"):
         engine.overheat()
+
+        event_logger.log_event(
+            "Engine temperature has surpassed operating threshold."
+        )
+
         st.rerun()
 
     # Creates a button that returns the engine to normal state.
     if st.button("Reset Engine"):
         engine.reset()
+
+        event_logger.log_event(
+            "Engine has been successfully reset."
+        )
+
         st.rerun()
 
 # Display the fuel system status in the second column.
@@ -109,11 +134,21 @@ with col2:
     # Creates a button that activates the simulated low fuel event.
     if st.button("Simulate Low Fuel"):
         fuel_system.low_fuel()
+
+        event_logger.log_event(
+            "Fuel level has dropped below the minimum threshold."
+        )
+
         st.rerun()
 
     # Creates a button that returns the fuel system to its normal state.
     if st.button("Reset Fuel System"):
         fuel_system.reset()
+
+        event_logger.log_event(
+            "Fuel system has been successfully reset."
+        )
+
         st.rerun()
 
 # Display the electrical system status in the third column.
@@ -138,6 +173,10 @@ with col3:
         # Check whether the electrical power failure affects the other aircraft systems.
         system_controller.check_dependencies()
 
+        event_logger.log_event(
+            "Electrical power failure has been detected."
+        )
+
         st.rerun()
 
     # Creates a button that returns the electrical system to its normal state.
@@ -147,4 +186,17 @@ with col3:
         # Check whether restoring electrical power also restores the individual aircraft systems.
         system_controller.check_dependencies()
 
+        event_logger.log_event(
+            "Electrical system has been successfully reset."
+        )
+
         st.rerun()
+
+# Adding an event log section to application.
+st.divider()
+
+st.subheader("Event Log")
+
+for event in reversed(event_logger.events):
+    st.write(event)
+

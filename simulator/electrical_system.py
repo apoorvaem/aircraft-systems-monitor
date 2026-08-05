@@ -10,7 +10,7 @@ class ElectricalSystem:
         self.voltage = 28
 
         # Represents the minimum simulated voltage allowed before the electrical system is considered to have a power failure.
-        # This is a project threshold and is not a specifical for a real aircraft electrical system.
+        # This is a project threshold and is not a specification for a real aircraft electrical system.
         self.min_voltage = 24
 
         # Represents the electrical system's current overall status.
