@@ -16,6 +16,14 @@ from simulator.electrical_system import ElectricalSystem
 # Import the SystemController class to coordinate interactions between the aircraft systems.
 from simulator.system_controller import SystemController
 
+# Import predefined aircraft scenarios to simulate different operating conditions.
+from simulator.scenarios import (
+    NORMAL_FLIGHT,
+    HIGH_ALTITUDE,
+    ENGINE_STRESS,
+    ELECTRICAL_FAULT
+)
+
 # Creates an EventLogger object so the application will have an event log to monitor.
 # session_state keeps the same EventLogger object between each run of the application in Streamlit.
 if "event_logger" not in st.session_state:
@@ -67,6 +75,22 @@ st.title("Aircraft Systems Monitor")
 
 # Brief description of the application's purpose.
 st.write("An interactive aircraft systems monitoring and failure analysis program.")
+
+# Allows the user to select the current aircraft operating scenario.
+st.divider()
+
+st.subheader("Flight Scenario Selection")
+
+selected_scenario = st.selectbox(
+    "Choose operating scenario:",
+    [
+        NORMAL_FLIGHT,
+        HIGH_ALTITUDE,
+        ENGINE_STRESS,
+        ELECTRICAL_FAULT
+    ],
+    format_func=lambda scenario: scenario.name
+)
 
 # Creates a section to display the current status of the systems.
 st.header("Aircraft Systems Status")
