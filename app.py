@@ -24,6 +24,9 @@ from simulator.scenarios import (
     ELECTRICAL_FAULT
 )
 
+# Import Simulation class to update aircraft systems based on the selected scenarios.
+from simulator.simulation import Simulation
+
 # Creates an EventLogger object so the application will have an event log to monitor.
 # session_state keeps the same EventLogger object between each run of the application in Streamlit.
 if "event_logger" not in st.session_state:
@@ -64,6 +67,17 @@ if "system_controller" not in st.session_state:
 
 system_controller = st.session_state.system_controller
 
+# Creates a Simulation object to control aircraft behavior under the selected scenario.
+if "simulation" not in st.session_state:
+    st.session_state.simulation = Simulation(
+        NORMAL_FLIGHT,
+        engine,
+        fuel_system,
+        electrical_system
+    )
+
+simulation = st.session_state.simulation
+
 # Configure settings for the Streamlit webpage.
 st.set_page_config(
     page_title = "Aircraft Systems Monitor",
@@ -91,6 +105,25 @@ selected_scenario = st.selectbox(
     ],
     format_func=lambda scenario: scenario.name
 )
+
+# Updates the simulation with the scenario selected by the user.
+simulation.scenario = selected_scenario
+
+# Display information about the selected operating scenario.
+st.write(selected_scenario.description)
+
+# Button that progresses the simulation by a step.
+if st.button("Run Simulation Step"):
+
+    # Update aircraft systems based on the selected scenario.
+    simulation.update()
+
+    # Record the simulation step in the event log.
+    event_logger.log_event(
+        f"Simulation step completed: {selected_scenario.name}"
+    )
+
+    st.rerun()
 
 # Creates a section to display the current status of the systems.
 st.header("Aircraft Systems Status")
