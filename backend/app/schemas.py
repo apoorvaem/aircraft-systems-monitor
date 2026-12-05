@@ -1,0 +1,60 @@
+# These classes describe the data that the API accepts and sends back.
+from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+# The data needed to create a device.
+class DeviceIn(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    kind: str = "aircraft"
+
+
+# A device as it is sent back, including the id the database gave it.
+class DeviceOut(DeviceIn):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+
+
+# The data needed to add a reading.
+class ReadingIn(BaseModel):
+    sensor: str
+    value: float
+
+
+# A reading as it is sent back.
+class ReadingOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    device_id: int
+    sensor: str
+    value: float
+    valid: bool
+    time: datetime
+
+
+# The limits for a sensor. A limit that is left out is not used.
+class ThresholdIn(BaseModel):
+    warn_high: float | None = None
+    crit_high: float | None = None
+    warn_low: float | None = None
+    crit_low: float | None = None
+
+
+# A threshold as it is sent back.
+class ThresholdOut(ThresholdIn):
+    model_config = ConfigDict(from_attributes=True)
+    sensor: str
+
+
+# An event as it is sent back.
+class EventOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    device_id: int
+    sensor: str
+    severity: str
+    value: float
+    message: str
+    time: datetime
+    resolved: bool
