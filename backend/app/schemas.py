@@ -58,3 +58,23 @@ class EventOut(BaseModel):
     message: str
     time: datetime
     resolved: bool
+
+
+# The question that is sent to the assistant. A device id can be added so the assistant looks at that device's open events.
+class AskIn(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
+    device_id: int | None = None
+
+
+# One manual page that was used to answer the question.
+class SourceOut(BaseModel):
+    page: int
+    title: str
+    score: float
+
+
+# The assistant's answer and the pages it came from.
+class AskOut(BaseModel):
+    answer: str
+    sources: list[SourceOut]
+    used_language_model: bool

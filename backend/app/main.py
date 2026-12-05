@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from . import models, schemas
 from .aircraft_model import SCENARIOS, TRIGGERS, AircraftModel
 from .alerts import check_reading
+from .assistant import answer_question
 from .config import API_KEYS
 from .db import Base, SessionLocal, engine, get_db
 from .simulator import DEFAULT_THRESHOLDS, SENSORS, Simulator, is_valid
@@ -255,3 +256,20 @@ def run_scenario(device_id: int, name: str = "normal", steps: int = Query(1, ge=
         for sensor_name, value in model.readings().items():
             saved.append(save_reading(db, device, sensor_name, value))
     return saved
+
+
+# Answers a question about the aircraft systems by using the maintenance manual.
+# If a device id is given, the sensors that have open events on that device are added to the search.
+# The answer always lists the manual pages that it used. Any API key can ask a question.
+@app.post("/assistant/ask", response_model=schemas.AskOut)
+def ask_assistant(body: schemas.AskIn, db: Session = Depends(get_db), role: str = Depends(get_role)):
+    extra_words = ""
+
+    if body.device_id is not None:
+        get_device_or_404(db, body.device_id)
+        open_events = (db.query(models.Event)
+                       .filter(models.Event.device_id == body.device_id, models.Event.resolved == False).all())
+        for event in open_events:
+            extra_words += " " + event.sensor.replace("_", " ")
+
+    return answer_question(body.question, extra_words)
