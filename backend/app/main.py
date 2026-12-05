@@ -1,13 +1,21 @@
 # Imports the tools used to build the API and talk to the database.
+import json
+from datetime import datetime, timezone
+
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
+from fastapi.responses import JSONResponse, PlainTextResponse
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from . import models, schemas
+from .agent import Agent
 from .aircraft_model import SCENARIOS, TRIGGERS, AircraftModel
 from .alerts import check_reading
 from .assistant import answer_question
 from .config import API_KEYS
+from .risk_score import calculate_risk
+from .root_cause import build_report
+from .reports import get_summary, write_events_csv, write_report
 from .db import Base, SessionLocal, engine, get_db
 from .simulator import DEFAULT_THRESHOLDS, SENSORS, Simulator, is_valid
 
@@ -273,3 +281,126 @@ def ask_assistant(body: schemas.AskIn, db: Session = Depends(get_db), role: str 
             extra_words += " " + event.sensor.replace("_", " ")
 
     return answer_question(body.question, extra_words)
+
+
+# Turns a work order from the database into the format that is sent back, where the sources and the trace are lists.
+def work_order_to_output(work_order):
+    return schemas.WorkOrderOut(
+        id=work_order.id,
+        device_id=work_order.device_id,
+        title=work_order.title,
+        description=work_order.description,
+        severity=work_order.severity,
+        status=work_order.status,
+        sources=json.loads(work_order.sources),
+        trace=json.loads(work_order.trace),
+        created_time=work_order.created_time,
+        decided_time=work_order.decided_time,
+    )
+
+
+# Finds a work order by its id. Stops the request with a 404 error if it does not exist.
+def get_work_order_or_404(db, work_order_id):
+    work_order = db.get(models.WorkOrder, work_order_id)
+    if work_order is None:
+        raise HTTPException(404, "work order not found")
+    return work_order
+
+
+# Runs the agent on a device. The agent looks at the open events and the manual and saves a draft work order.
+# The draft does nothing until an admin approves it. Only one draft can wait for approval on a device at a time.
+@app.post("/devices/{device_id}/agent/run", response_model=None, status_code=201)
+def run_agent(device_id: int, db: Session = Depends(get_db), role: str = Depends(require_admin)):
+    device = get_device_or_404(db, device_id)
+
+    waiting = (db.query(models.WorkOrder)
+               .filter(models.WorkOrder.device_id == device_id, models.WorkOrder.status == "draft").first())
+    if waiting is not None:
+        raise HTTPException(409, "a draft work order is already waiting for approval")
+
+    work_order = Agent(db).run(device)
+    if work_order is None:
+        return JSONResponse({"message": "no open events, so there is nothing to do"}, status_code=200)
+    return work_order_to_output(work_order)
+
+
+# Lists the work orders, newest first. They can be filtered by status.
+@app.get("/work-orders", response_model=list[schemas.WorkOrderOut])
+def list_work_orders(status: str | None = None, db: Session = Depends(get_db), role: str = Depends(get_role)):
+    query = db.query(models.WorkOrder)
+    if status is not None:
+        query = query.filter(models.WorkOrder.status == status)
+    work_orders = query.order_by(models.WorkOrder.id.desc()).all()
+    return [work_order_to_output(work_order) for work_order in work_orders]
+
+
+# Changes a draft work order to approved or rejected. Only drafts can be decided and only an admin can do it.
+def decide_work_order(db, work_order_id, new_status):
+    work_order = get_work_order_or_404(db, work_order_id)
+    if work_order.status != "draft":
+        raise HTTPException(409, "this work order was already " + work_order.status)
+
+    work_order.status = new_status
+    work_order.decided_time = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(work_order)
+    return work_order_to_output(work_order)
+
+
+# Approves a draft work order.
+@app.post("/work-orders/{work_order_id}/approve", response_model=schemas.WorkOrderOut)
+def approve_work_order(work_order_id: int, db: Session = Depends(get_db), role: str = Depends(require_admin)):
+    return decide_work_order(db, work_order_id, "approved")
+
+
+# Rejects a draft work order.
+@app.post("/work-orders/{work_order_id}/reject", response_model=schemas.WorkOrderOut)
+def reject_work_order(work_order_id: int, db: Session = Depends(get_db), role: str = Depends(require_admin)):
+    return decide_work_order(db, work_order_id, "rejected")
+
+
+# Shows the summary of the last few days as data, for example for a dashboard.
+@app.get("/reports/summary")
+def report_summary(days: int = Query(7, ge=1, le=365), db: Session = Depends(get_db), role: str = Depends(get_role)):
+    return get_summary(db, days)
+
+
+# Shows the same summary as a short written report in markdown.
+@app.get("/reports/weekly", response_class=PlainTextResponse)
+def report_weekly(days: int = Query(7, ge=1, le=365), db: Session = Depends(get_db), role: str = Depends(get_role)):
+    return write_report(get_summary(db, days))
+
+
+# Downloads every event as a CSV file that can be opened in Excel.
+@app.get("/reports/events.csv", response_class=PlainTextResponse)
+def report_events_csv(db: Session = Depends(get_db), role: str = Depends(get_role)):
+    return PlainTextResponse(write_events_csv(db), media_type="text/csv")
+
+
+# Calculates the failure risk score of a device from its newest valid reading of each sensor.
+# How the score is worked out is written in docs/risk_score_spec.md.
+@app.get("/devices/{device_id}/risk")
+def device_risk(device_id: int, db: Session = Depends(get_db), role: str = Depends(get_role)):
+    get_device_or_404(db, device_id)
+
+    values = {}
+    for sensor_name in SENSORS:
+        reading = (db.query(models.Reading)
+                   .filter(models.Reading.device_id == device_id, models.Reading.sensor == sensor_name,
+                           models.Reading.valid == True)
+                   .order_by(models.Reading.id.desc()).first())
+        if reading is not None:
+            values[sensor_name] = reading.value
+
+    return calculate_risk(values)
+
+
+# Builds a root cause report for a device: the probable cause, a timeline, the evidence and the action from the manual.
+# A device with no open events has nothing to report, so this gives a 404.
+@app.get("/devices/{device_id}/root-cause-report")
+def root_cause_report(device_id: int, db: Session = Depends(get_db), role: str = Depends(get_role)):
+    device = get_device_or_404(db, device_id)
+    report = build_report(db, device)
+    if report is None:
+        raise HTTPException(404, "no open events on this device")
+    return report

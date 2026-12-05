@@ -78,3 +78,17 @@ class AskOut(BaseModel):
     answer: str
     sources: list[SourceOut]
     used_language_model: bool
+
+
+# A work order as it is sent back. The sources and the trace are lists, not text.
+class WorkOrderOut(BaseModel):
+    id: int
+    device_id: int
+    title: str
+    description: str
+    severity: str
+    status: str
+    sources: list[str]
+    trace: list[dict]
+    created_time: datetime
+    decided_time: datetime | None = None
