@@ -1,0 +1,71 @@
+# Imports the column types used to describe each table.
+from datetime import datetime, timezone
+
+from sqlalchemy import Boolean, Column, DateTime, Float, ForeignKey, Integer, String
+
+from .db import Base
+
+
+# Returns the current time in UTC. It is used as the default time stored with readings and events.
+def current_time():
+    return datetime.now(timezone.utc)
+
+
+# The Device class represents one simulated aircraft that sends in sensor readings.
+class Device(Base):
+    __tablename__ = "devices"
+
+    id = Column(Integer, primary_key=True)
+
+    # Every device needs a different name.
+    name = Column(String(80), unique=True)
+
+    # Represents the type of device, which is an aircraft by default.
+    kind = Column(String(40), default="aircraft")
+
+
+# The Reading class represents one sensor value that was measured at one time.
+class Reading(Base):
+    __tablename__ = "readings"
+
+    id = Column(Integer, primary_key=True)
+    device_id = Column(Integer, ForeignKey("devices.id"), index=True)
+
+    # The name of the sensor, such as engine_temp_c.
+    sensor = Column(String(40), index=True)
+    value = Column(Float)
+
+    # False means the value was outside the sensor's possible range, so the sensor is probably faulty.
+    valid = Column(Boolean, default=True)
+    time = Column(DateTime(timezone=True), default=current_time, index=True)
+
+
+# The Threshold class stores the warning and critical limits for one sensor.
+# A limit is left empty if the sensor does not have that limit.
+class Threshold(Base):
+    __tablename__ = "thresholds"
+
+    id = Column(Integer, primary_key=True)
+    sensor = Column(String(40), unique=True)
+    warn_high = Column(Float, nullable=True)
+    crit_high = Column(Float, nullable=True)
+    warn_low = Column(Float, nullable=True)
+    crit_low = Column(Float, nullable=True)
+
+
+# The Event class represents an alert that is created when a reading goes past a threshold.
+class Event(Base):
+    __tablename__ = "events"
+
+    id = Column(Integer, primary_key=True)
+    device_id = Column(Integer, ForeignKey("devices.id"), index=True)
+    sensor = Column(String(40))
+
+    # Either "warning" or "critical".
+    severity = Column(String(10))
+    value = Column(Float)
+    message = Column(String(200))
+    time = Column(DateTime(timezone=True), default=current_time, index=True)
+
+    # Becomes True once someone has dealt with the alert.
+    resolved = Column(Boolean, default=False)
