@@ -1,0 +1,13 @@
+device,sensor,value,note
+FSM-001,engine_temp_c,72.1,
+FSM-001,engine_temp_c,72.1,
+FSM-001,fuel_level_pct,74.8,
+FSM-001,bus_voltage_v,27.9,
+FSM-001,bus_voltage_v,19.5,low voltage
+FSM-001,fuel_pressure_psi,,
+FSM-001,engine_rpm,abc,
+FSM-001,cabin_pressure,10,
+FSM-002,engine_temp_c,108,overheating
+FSM-002,fuel_level_pct,-4,sensor fault
+,engine_rpm,3000,
+FSM-002,engine_rpm,3010,
