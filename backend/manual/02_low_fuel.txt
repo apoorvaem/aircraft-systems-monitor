@@ -1,0 +1,8 @@
+Low Fuel Level
+SIMULATED PROJECT MANUAL. This text was written for the project and is not real maintenance information.
+
+The fuel level sensor reports the fuel level as a percentage. A level at or below 20 percent raises a warning and a level at or below 10 percent raises a critical alert. The normal level at the start of the simulation is 75 percent.
+
+The high altitude scenario uses extra fuel because the engine works harder, so the fuel level drops faster during that scenario.
+
+If the fuel level is low, plan to refuel and check the fuel consumption. A fuel level below zero is not possible, so a negative reading means the sensor has failed and the reading is marked as invalid.

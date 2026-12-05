@@ -1,0 +1,8 @@
+Sensor Faults and Invalid Readings
+SIMULATED PROJECT MANUAL. This text was written for the project and is not real maintenance information.
+
+Every sensor has a range of values it could really measure. A reading outside of that range, or a value that is not a number, is saved as an invalid reading. An invalid reading does not create an alert, because the sensor is probably faulty and the value can not be trusted.
+
+If a sensor keeps sending invalid readings, check the wiring and the calibration of the sensor. Calibration corrects a raw value by using a gain and an offset.
+
+A sensor that slowly drifts away from its normal value while staying inside its range is harder to notice. Compare the sensor with the other sensors before deciding that the aircraft system itself has a problem.

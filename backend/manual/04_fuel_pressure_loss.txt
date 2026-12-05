@@ -1,0 +1,8 @@
+Fuel Pressure Loss
+SIMULATED PROJECT MANUAL. This text was written for the project and is not real maintenance information.
+
+The fuel pressure sensor reports the fuel pressure in PSI. The normal pressure is 80 PSI. A pressure at or below 40 raises a warning and a pressure at or below 10 raises a critical alert.
+
+The most common cause of a drop in fuel pressure in the simulation is an electrical power failure, because the fuel pump runs on electrical power. Check the bus voltage before looking at the fuel system itself.
+
+If the voltage is normal and the fuel pressure is still low, inspect the fuel pump and the fuel lines. Mark the event as resolved when the pressure returns to 80 PSI.

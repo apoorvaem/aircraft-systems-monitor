@@ -1,0 +1,8 @@
+High Engine Speed
+SIMULATED PROJECT MANUAL. This text was written for the project and is not real maintenance information.
+
+The engine speed sensor reports the rotational speed of the engine in RPM, which means revolutions per minute. The normal speed is 3000 RPM. A speed at or above 4500 raises a warning and a speed at or above 5500 raises a critical alert.
+
+The engine stress scenario adds 500 RPM at each step, so the speed passes the warning limit after four steps. A high speed together with a high temperature means the engine is under too much load.
+
+Reduce the engine speed and let the engine cool down. Reset the engine once the speed is back near 3000 RPM.

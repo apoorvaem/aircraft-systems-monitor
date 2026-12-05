@@ -1,0 +1,8 @@
+Electrical Power Failure
+SIMULATED PROJECT MANUAL. This text was written for the project and is not real maintenance information.
+
+The bus voltage sensor reports the voltage of the electrical system. The normal voltage is 28 volts. A voltage at or below 26 raises a warning and a voltage at or below 24 raises a critical alert.
+
+The fuel pump needs electrical power. When the electrical system has a critical power failure, the fuel pump stops, the fuel pressure drops to zero and the fuel system becomes critical. The engine can not get enough fuel, so the engine status changes to warning.
+
+During a power failure, restore electrical power first. Do not try to fix the fuel system or the engine until the voltage is back to normal. Once the voltage is restored, the fuel pressure and the engine status return to normal by themselves.
