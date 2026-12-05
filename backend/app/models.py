@@ -1,7 +1,7 @@
 # Imports the column types used to describe each table.
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, Column, DateTime, Float, ForeignKey, Integer, String
+from sqlalchemy import Boolean, Column, DateTime, Float, ForeignKey, Integer, String, Text
 
 from .db import Base
 
@@ -69,3 +69,29 @@ class Event(Base):
 
     # Becomes True once someone has dealt with the alert.
     resolved = Column(Boolean, default=False)
+
+
+# The WorkOrder class represents a maintenance task that the agent drafted after looking at the open events.
+# A work order starts as a "draft". It only counts once a person approves it, and a person can also reject it.
+class WorkOrder(Base):
+    __tablename__ = "work_orders"
+
+    id = Column(Integer, primary_key=True)
+    device_id = Column(Integer, ForeignKey("devices.id"), index=True)
+    title = Column(String(200))
+    description = Column(Text)
+
+    # The highest severity of the events that the work order is about.
+    severity = Column(String(10))
+
+    # Either "draft", "approved" or "rejected".
+    status = Column(String(10), default="draft", index=True)
+
+    # The manual pages that the agent used, saved as text.
+    sources = Column(Text)
+
+    # A record of every tool the agent used, saved as JSON text, so a person can see how the agent got its answer.
+    trace = Column(Text)
+
+    created_time = Column(DateTime(timezone=True), default=current_time)
+    decided_time = Column(DateTime(timezone=True), nullable=True)
