@@ -1,0 +1,8 @@
+Clogged Fuel Filter
+SIMULATED PROJECT MANUAL. This text was written for the project and is not real maintenance information.
+
+The fuel filter cleans the fuel before it reaches the engine. When the filter is clogged, it blocks the flow. The fuel pressure drops first. A little later the engine does not get enough fuel, and the engine speed falls.
+
+A clogged filter looks like a worn fuel pump at first, because the fuel pressure falls in both cases. The difference is the engine speed. With a worn pump the engine speed stays normal. With a clogged filter the engine speed falls after the pressure does. The electrical power and the fuel level stay normal in both cases.
+
+Replace the fuel filter. Replacing the fuel pump does not help, because the pump is working and the filter is blocking its fuel.

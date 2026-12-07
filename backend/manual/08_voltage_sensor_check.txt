@@ -1,0 +1,8 @@
+Voltage Sensor Check
+SIMULATED PROJECT MANUAL. This text was written for the project and is not real maintenance information.
+
+The bus voltage sensor can give a false reading. A false low reading looks like a power failure, but there is a simple check: the fuel pump needs electrical power, so in a real power failure the fuel pump pressure always drops to zero.
+
+If the voltage reading is low but the fuel pump pressure is still normal, the electrical system is fine and the sensor is lying. Resetting a healthy power unit does not fix a faulty sensor.
+
+Replace the voltage sensor, then check that the reading returns to 28 volts. Look at the fuel pump pressure before you reset the power unit.
