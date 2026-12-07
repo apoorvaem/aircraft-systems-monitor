@@ -14,6 +14,14 @@ SCENARIOS = {
     "electrical_fault": ELECTRICAL_FAULT,
 }
 
+# One sentence for each scenario, so the front end can show what it does.
+DESCRIPTIONS = {
+    "normal": "Normal flight. The values stay steady.",
+    "high_altitude": "High altitude. The engine runs hotter and uses more fuel.",
+    "engine_stress": "Engine stress. The engine temperature and speed climb at every step.",
+    "electrical_fault": "Electrical fault. The voltage drops at every step. This cuts the fuel pump, which then affects the engine.",
+}
+
 # The failures that can be started on purpose.
 TRIGGERS = ["engine_overheat", "low_fuel", "power_failure", "reset_all"]
 
@@ -22,6 +30,7 @@ TRIGGERS = ["engine_overheat", "low_fuel", "power_failure", "reset_all"]
 # It creates the engine, fuel system and electrical system and lets the API step them through a scenario.
 class AircraftModel:
 
+    # Creates the three aircraft systems and the controller that connects them.
     def __init__(self):
         self.engine = Engine()
         self.fuel_system = FuelSystem()

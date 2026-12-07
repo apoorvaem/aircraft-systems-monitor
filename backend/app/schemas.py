@@ -47,6 +47,23 @@ class ThresholdOut(ThresholdIn):
     sensor: str
 
 
+# The data needed to make a scenario. Each number is the change per step for one sensor.
+class ScenarioIn(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+    description: str = Field(default="", max_length=200)
+    engine_temp_c: float = Field(default=0, ge=-100, le=100)
+    engine_rpm: float = Field(default=0, ge=-2000, le=2000)
+    fuel_level_pct: float = Field(default=0, ge=-20, le=20)
+    fuel_pressure_psi: float = Field(default=0, ge=-50, le=50)
+    bus_voltage_v: float = Field(default=0, ge=-10, le=10)
+
+
+# A scenario as it is sent back. built_in is True for the four scenarios that come with the project.
+class ScenarioOut(ScenarioIn):
+    id: int | None = None
+    built_in: bool = False
+
+
 # An event as it is sent back.
 class EventOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -92,3 +109,9 @@ class WorkOrderOut(BaseModel):
     trace: list[dict]
     created_time: datetime
     decided_time: datetime | None = None
+
+
+# The cause and the fix that the player picked in the game.
+class GameAnswerIn(BaseModel):
+    cause: str
+    fix: str

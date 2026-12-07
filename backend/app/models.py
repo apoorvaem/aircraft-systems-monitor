@@ -53,6 +53,21 @@ class Threshold(Base):
     crit_low = Column(Float, nullable=True)
 
 
+# The CustomScenario class stores a scenario that a user made up. It does not need new code to be added.
+# Each number is how much that sensor changes on every step, like the plus 2 on the engine temperature in the engine overheat problem.
+class CustomScenario(Base):
+    __tablename__ = "custom_scenarios"
+
+    id = Column(Integer, primary_key=True)
+    name = Column(String(60), unique=True)
+    description = Column(String(200), default="")
+    engine_temp_c = Column(Float, default=0)
+    engine_rpm = Column(Float, default=0)
+    fuel_level_pct = Column(Float, default=0)
+    fuel_pressure_psi = Column(Float, default=0)
+    bus_voltage_v = Column(Float, default=0)
+
+
 # The Event class represents an alert that is created when a reading goes past a threshold.
 class Event(Base):
     __tablename__ = "events"
