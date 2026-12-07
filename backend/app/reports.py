@@ -14,20 +14,31 @@ def get_summary(db, days=7):
     since = datetime.now(timezone.utc) - timedelta(days=days)
 
     total_readings = db.query(func.count(models.Reading.id)).filter(models.Reading.time >= since).scalar()
-    invalid_readings = (db.query(func.count(models.Reading.id))
-                        .filter(models.Reading.time >= since, models.Reading.valid == False).scalar())
+    invalid_readings = (
+        db.query(func.count(models.Reading.id))
+        .filter(models.Reading.time >= since, models.Reading.valid == False)
+        .scalar()
+    )
 
     # Counts the events of each severity.
     events_by_severity = {"critical": 0, "warning": 0}
-    severity_rows = (db.query(models.Event.severity, func.count(models.Event.id))
-                     .filter(models.Event.time >= since).group_by(models.Event.severity).all())
+    severity_rows = (
+        db.query(models.Event.severity, func.count(models.Event.id))
+        .filter(models.Event.time >= since)
+        .group_by(models.Event.severity)
+        .all()
+    )
     for severity, count in severity_rows:
         events_by_severity[severity] = count
 
     # Counts the events of each sensor, to show which sensor has the most problems.
     events_by_sensor = {}
-    sensor_rows = (db.query(models.Event.sensor, func.count(models.Event.id))
-                   .filter(models.Event.time >= since).group_by(models.Event.sensor).all())
+    sensor_rows = (
+        db.query(models.Event.sensor, func.count(models.Event.id))
+        .filter(models.Event.time >= since)
+        .group_by(models.Event.sensor)
+        .all()
+    )
     for sensor, count in sensor_rows:
         events_by_sensor[sensor] = count
 
@@ -59,8 +70,13 @@ def write_report(summary):
         "Covers the last " + str(summary["days"]) + " days. All data is simulated.",
         "",
         "- Devices: " + str(summary["devices"]),
-        "- Readings: " + str(summary["readings"]) + " (" + str(summary["invalid_readings"]) + " invalid, "
-        + str(summary["invalid_percent"]) + "%)",
+        "- Readings: "
+        + str(summary["readings"])
+        + " ("
+        + str(summary["invalid_readings"])
+        + " invalid, "
+        + str(summary["invalid_percent"])
+        + "%)",
         "- Critical events: " + str(summary["events_by_severity"]["critical"]),
         "- Warning events: " + str(summary["events_by_severity"]["warning"]),
         "- Events still open: " + str(summary["open_events"]),
@@ -83,6 +99,16 @@ def write_events_csv(db):
     writer.writerow(["id", "device_id", "sensor", "severity", "value", "message", "time", "resolved"])
 
     for event in db.query(models.Event).order_by(models.Event.id).all():
-        writer.writerow([event.id, event.device_id, event.sensor, event.severity, event.value,
-                         event.message, event.time, event.resolved])
+        writer.writerow(
+            [
+                event.id,
+                event.device_id,
+                event.sensor,
+                event.severity,
+                event.value,
+                event.message,
+                event.time,
+                event.resolved,
+            ]
+        )
     return output.getvalue()

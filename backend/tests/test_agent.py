@@ -9,8 +9,9 @@ def make_device(client):
 
 # Runs the electrical fault scenario so the device has several open events.
 def make_electrical_problem(client, device_id):
-    client.post("/devices/" + str(device_id) + "/scenario",
-                params={"name": "electrical_fault", "steps": 4}, headers=ADMIN)
+    client.post(
+        "/devices/" + str(device_id) + "/scenario", params={"name": "electrical_fault", "steps": 4}, headers=ADMIN
+    )
 
 
 # With no open events the agent has nothing to do and should not create a work order.
@@ -109,10 +110,12 @@ def test_missing_device_and_work_order(client):
 # When several sensors have events, the voltage is handled first and each sensor has its own line.
 def test_agent_handles_several_sensors(client):
     device_id = make_device(client)
-    client.post("/devices/" + str(device_id) + "/readings",
-                json={"sensor": "engine_temp_c", "value": 110}, headers=ADMIN)
-    client.post("/devices/" + str(device_id) + "/readings",
-                json={"sensor": "bus_voltage_v", "value": 20}, headers=ADMIN)
+    client.post(
+        "/devices/" + str(device_id) + "/readings", json={"sensor": "engine_temp_c", "value": 110}, headers=ADMIN
+    )
+    client.post(
+        "/devices/" + str(device_id) + "/readings", json={"sensor": "bus_voltage_v", "value": 20}, headers=ADMIN
+    )
 
     work_order = client.post("/devices/" + str(device_id) + "/agent/run", headers=ADMIN).json()
     lines = work_order["description"].split("\n")

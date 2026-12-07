@@ -1,6 +1,7 @@
 # Imports datetime module in order to record the time of each event.
 from datetime import datetime
 
+
 # The EventLogger class stores a history of events that occur during the simulation.
 class EventLogger:
 
@@ -19,4 +20,3 @@ class EventLogger:
 
         # Appends event into the log.
         self.events.append(event)
-

@@ -20,6 +20,7 @@ SENSOR_SEARCH_WORDS = {
 # The work order is only a draft, because a person has to approve it before it counts.
 class Agent:
 
+    # Saves the database session and starts an empty record of the tools that were used.
     def __init__(self, db):
         self.db = db
 
@@ -28,17 +29,25 @@ class Agent:
 
     # Tool 1: finds the events of a device that are not resolved yet.
     def get_open_events(self, device_id):
-        events = (self.db.query(models.Event)
-                  .filter(models.Event.device_id == device_id, models.Event.resolved == False)
-                  .order_by(models.Event.id).all())
-        self.trace.append({"tool": "get_open_events", "input": {"device_id": device_id}, "result": str(len(events)) + " open events"})
+        events = (
+            self.db.query(models.Event)
+            .filter(models.Event.device_id == device_id, models.Event.resolved == False)
+            .order_by(models.Event.id)
+            .all()
+        )
+        self.trace.append(
+            {"tool": "get_open_events", "input": {"device_id": device_id}, "result": str(len(events)) + " open events"}
+        )
         return events
 
     # Tool 2: finds the newest reading of one sensor on a device.
     def get_latest_reading(self, device_id, sensor_name):
-        reading = (self.db.query(models.Reading)
-                   .filter(models.Reading.device_id == device_id, models.Reading.sensor == sensor_name)
-                   .order_by(models.Reading.id.desc()).first())
+        reading = (
+            self.db.query(models.Reading)
+            .filter(models.Reading.device_id == device_id, models.Reading.sensor == sensor_name)
+            .order_by(models.Reading.id.desc())
+            .first()
+        )
         result = "no reading"
         if reading is not None:
             result = str(reading.value)

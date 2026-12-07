@@ -16,7 +16,9 @@ def test_no_report_without_events(client):
 # After an electrical fault the voltage should be named as the cause and the fuel pressure as affected.
 def test_electrical_fault_is_named_as_the_cause(client):
     device_id = make_device(client)
-    client.post("/devices/" + str(device_id) + "/scenario", params={"name": "electrical_fault", "steps": 4}, headers=ADMIN)
+    client.post(
+        "/devices/" + str(device_id) + "/scenario", params={"name": "electrical_fault", "steps": 4}, headers=ADMIN
+    )
 
     report = client.get("/devices/" + str(device_id) + "/root-cause-report", headers=VIEWER).json()
     assert report["probable_cause"]["sensor"] == "bus_voltage_v"
@@ -30,7 +32,9 @@ def test_electrical_fault_is_named_as_the_cause(client):
 # If the fuel pressure is low but the voltage is normal, the fuel pressure itself is the cause.
 def test_fuel_pressure_alone_is_its_own_cause(client):
     device_id = make_device(client)
-    client.post("/devices/" + str(device_id) + "/readings", json={"sensor": "fuel_pressure_psi", "value": 5}, headers=ADMIN)
+    client.post(
+        "/devices/" + str(device_id) + "/readings", json={"sensor": "fuel_pressure_psi", "value": 5}, headers=ADMIN
+    )
 
     report = client.get("/devices/" + str(device_id) + "/root-cause-report", headers=VIEWER).json()
     assert report["probable_cause"]["sensor"] == "fuel_pressure_psi"
@@ -41,8 +45,12 @@ def test_fuel_pressure_alone_is_its_own_cause(client):
 # If two unrelated sensors have problems, the one with the higher weight is the main cause and the other is listed.
 def test_two_unrelated_problems_list_the_other_one(client):
     device_id = make_device(client)
-    client.post("/devices/" + str(device_id) + "/readings", json={"sensor": "engine_temp_c", "value": 110}, headers=ADMIN)
-    client.post("/devices/" + str(device_id) + "/readings", json={"sensor": "fuel_level_pct", "value": 5}, headers=ADMIN)
+    client.post(
+        "/devices/" + str(device_id) + "/readings", json={"sensor": "engine_temp_c", "value": 110}, headers=ADMIN
+    )
+    client.post(
+        "/devices/" + str(device_id) + "/readings", json={"sensor": "fuel_level_pct", "value": 5}, headers=ADMIN
+    )
 
     report = client.get("/devices/" + str(device_id) + "/root-cause-report", headers=VIEWER).json()
     assert report["probable_cause"]["sensor"] == "engine_temp_c"
@@ -52,7 +60,9 @@ def test_two_unrelated_problems_list_the_other_one(client):
 # A resolved event should not be part of the report, and an unknown device gives a 404.
 def test_resolved_events_are_left_out_and_unknown_device(client):
     device_id = make_device(client)
-    client.post("/devices/" + str(device_id) + "/readings", json={"sensor": "engine_temp_c", "value": 110}, headers=ADMIN)
+    client.post(
+        "/devices/" + str(device_id) + "/readings", json={"sensor": "engine_temp_c", "value": 110}, headers=ADMIN
+    )
     event_id = client.get("/events", headers=VIEWER).json()[0]["id"]
     client.post("/events/" + str(event_id) + "/resolve", headers=ADMIN)
 

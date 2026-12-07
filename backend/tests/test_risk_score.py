@@ -79,7 +79,9 @@ def test_there_are_many_test_cases():
 # The risk endpoint should use the newest valid reading of each sensor.
 def test_risk_endpoint(client):
     device_id = client.post("/devices", json={"name": "FSM-001"}, headers=ADMIN).json()["id"]
-    client.post("/devices/" + str(device_id) + "/scenario", params={"name": "electrical_fault", "steps": 4}, headers=ADMIN)
+    client.post(
+        "/devices/" + str(device_id) + "/scenario", params={"name": "electrical_fault", "steps": 4}, headers=ADMIN
+    )
 
     response = client.get("/devices/" + str(device_id) + "/risk", headers=VIEWER)
     assert response.status_code == 200

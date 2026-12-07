@@ -64,11 +64,13 @@ def test_ask_endpoint_needs_a_key_and_works_for_a_viewer(client):
 # When a device id is given, the open events on that device should be used to help find the right page.
 def test_ask_endpoint_uses_the_open_events_of_a_device(client):
     device_id = client.post("/devices", json={"name": "FSM-001"}, headers=ADMIN).json()["id"]
-    client.post("/devices/" + str(device_id) + "/readings",
-                json={"sensor": "fuel_pressure_psi", "value": 0}, headers=ADMIN)
+    client.post(
+        "/devices/" + str(device_id) + "/readings", json={"sensor": "fuel_pressure_psi", "value": 0}, headers=ADMIN
+    )
 
-    response = client.post("/assistant/ask", json={"question": "What should I do?", "device_id": device_id},
-                           headers=VIEWER)
+    response = client.post(
+        "/assistant/ask", json={"question": "What should I do?", "device_id": device_id}, headers=VIEWER
+    )
     assert response.status_code == 200
     assert response.json()["sources"][0]["page"] == 4
 

@@ -33,9 +33,12 @@ def find_root_sensors(sensors_with_events):
 # Builds a root cause report for a device from its open events.
 # Returns None if the device has no open events.
 def build_report(db, device):
-    events = (db.query(models.Event)
-              .filter(models.Event.device_id == device.id, models.Event.resolved == False)
-              .order_by(models.Event.id).all())
+    events = (
+        db.query(models.Event)
+        .filter(models.Event.device_id == device.id, models.Event.resolved == False)
+        .order_by(models.Event.id)
+        .all()
+    )
     if len(events) == 0:
         return None
 
@@ -55,7 +58,13 @@ def build_report(db, device):
     roots = find_root_sensors(sensors_with_events)
 
     # If more than one sensor could be the root, the critical one that has the highest weight in the risk score comes first.
-    risk_weights = {"bus_voltage_v": 30, "fuel_pressure_psi": 25, "engine_temp_c": 25, "fuel_level_pct": 15, "engine_rpm": 5}
+    risk_weights = {
+        "bus_voltage_v": 30,
+        "fuel_pressure_psi": 25,
+        "engine_temp_c": 25,
+        "fuel_level_pct": 15,
+        "engine_rpm": 5,
+    }
     roots.sort(key=lambda name: (worst_severity[name] == "critical", risk_weights[name]), reverse=True)
     main_root = roots[0]
 
@@ -65,16 +74,21 @@ def build_report(db, device):
     # Looks up the latest value of each sensor with an event, as evidence.
     evidence = []
     for sensor_name in sensors_with_events:
-        latest = (db.query(models.Reading)
-                  .filter(models.Reading.device_id == device.id, models.Reading.sensor == sensor_name)
-                  .order_by(models.Reading.id.desc()).first())
-        evidence.append({
-            "sensor": sensor_name,
-            "severity": worst_severity[sensor_name],
-            "events": event_count[sensor_name],
-            "first_value": first_event[sensor_name].value,
-            "latest_value": latest.value if latest is not None else None,
-        })
+        latest = (
+            db.query(models.Reading)
+            .filter(models.Reading.device_id == device.id, models.Reading.sensor == sensor_name)
+            .order_by(models.Reading.id.desc())
+            .first()
+        )
+        evidence.append(
+            {
+                "sensor": sensor_name,
+                "severity": worst_severity[sensor_name],
+                "events": event_count[sensor_name],
+                "first_value": first_event[sensor_name].value,
+                "latest_value": latest.value if latest is not None else None,
+            }
+        )
 
     # Finds the recommended action in the manual, using the root sensor.
     passages = manual_search.search(SENSOR_SEARCH_WORDS.get(main_root, main_root.replace("_", " ")), top_count=1)
@@ -87,17 +101,25 @@ def build_report(db, device):
     # Uses the newest valid reading of each sensor to calculate the risk score.
     values = {}
     for sensor_name in SENSORS:
-        reading = (db.query(models.Reading)
-                   .filter(models.Reading.device_id == device.id, models.Reading.sensor == sensor_name,
-                           models.Reading.valid == True)
-                   .order_by(models.Reading.id.desc()).first())
+        reading = (
+            db.query(models.Reading)
+            .filter(
+                models.Reading.device_id == device.id,
+                models.Reading.sensor == sensor_name,
+                models.Reading.valid == True,
+            )
+            .order_by(models.Reading.id.desc())
+            .first()
+        )
         if reading is not None:
             values[sensor_name] = reading.value
     risk = calculate_risk(values)
 
     timeline = []
     for event in events:
-        timeline.append({"time": str(event.time), "sensor": event.sensor, "severity": event.severity, "value": event.value})
+        timeline.append(
+            {"time": str(event.time), "sensor": event.sensor, "severity": event.severity, "value": event.value}
+        )
 
     report = {
         "device": device.name,
@@ -125,18 +147,41 @@ def write_markdown(report):
         report["probable_cause"]["description"] + ".",
     ]
     if len(report["probable_cause"]["affected_sensors"]) > 0:
-        lines.append("It probably also caused problems with: " + ", ".join(report["probable_cause"]["affected_sensors"]) + ".")
+        lines.append(
+            "It probably also caused problems with: " + ", ".join(report["probable_cause"]["affected_sensors"]) + "."
+        )
     if len(report["other_possible_roots"]) > 0:
-        lines.append("Other sensors with problems that this does not explain: " + ", ".join(report["other_possible_roots"]) + ".")
+        lines.append(
+            "Other sensors with problems that this does not explain: " + ", ".join(report["other_possible_roots"]) + "."
+        )
 
     lines += ["", "## Timeline", ""]
     for step in report["timeline"]:
-        lines.append("- " + step["time"] + ": " + step["sensor"] + " " + step["severity"] + " (" + str(step["value"]) + ")")
+        lines.append(
+            "- " + step["time"] + ": " + step["sensor"] + " " + step["severity"] + " (" + str(step["value"]) + ")"
+        )
 
-    lines += ["", "## Evidence", "", "| Sensor | Severity | Events | First value | Latest value |", "| --- | --- | --- | --- | --- |"]
+    lines += [
+        "",
+        "## Evidence",
+        "",
+        "| Sensor | Severity | Events | First value | Latest value |",
+        "| --- | --- | --- | --- | --- |",
+    ]
     for item in report["evidence"]:
-        lines.append("| " + item["sensor"] + " | " + item["severity"] + " | " + str(item["events"]) + " | "
-                     + str(item["first_value"]) + " | " + str(item["latest_value"]) + " |")
+        lines.append(
+            "| "
+            + item["sensor"]
+            + " | "
+            + item["severity"]
+            + " | "
+            + str(item["events"])
+            + " | "
+            + str(item["first_value"])
+            + " | "
+            + str(item["latest_value"])
+            + " |"
+        )
 
     lines += ["", "## Recommended action", "", report["recommended_action"]]
     if report["source"] is not None:

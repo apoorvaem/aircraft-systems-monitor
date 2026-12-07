@@ -75,21 +75,38 @@ def evaluate(search_method):
 
 # Builds the results table as text.
 def build_table():
-    methods = [("TF-IDF (used by the assistant)", search_with_tfidf), ("Plain word count (baseline)", search_with_word_count)]
+    methods = [
+        ("TF-IDF (used by the assistant)", search_with_tfidf),
+        ("Plain word count (baseline)", search_with_word_count),
+    ]
 
     answerable = len([q for q in QUESTIONS if q[1] is not None])
     lines = [
         "# Manual search evaluation",
         "",
-        str(answerable) + " questions with a known page and " + str(len(QUESTIONS) - answerable) + " off-topic questions.",
+        str(answerable)
+        + " questions with a known page and "
+        + str(len(QUESTIONS) - answerable)
+        + " off-topic questions.",
         "",
         "| Method | Right page first | Right page in top 3 | Off-topic refused | Average time (ms) |",
         "| --- | --- | --- | --- | --- |",
     ]
     for name, method in methods:
         result = evaluate(method)
-        lines.append("| " + name + " | " + format(result["top_one"], ".0%") + " | " + format(result["top_three"], ".0%")
-                     + " | " + format(result["refused_correctly"], ".0%") + " | " + format(result["average_ms"], ".2f") + " |")
+        lines.append(
+            "| "
+            + name
+            + " | "
+            + format(result["top_one"], ".0%")
+            + " | "
+            + format(result["top_three"], ".0%")
+            + " | "
+            + format(result["refused_correctly"], ".0%")
+            + " | "
+            + format(result["average_ms"], ".2f")
+            + " |"
+        )
     return "\n".join(lines)
 
 

@@ -61,8 +61,10 @@ def calculate_risk(values):
         details[sensor_name] = {"value": values[sensor_name], "severity": severity, "points": points}
 
     # A power failure that has already cut the fuel pressure is worse than two separate problems.
-    if (details.get("bus_voltage_v", {}).get("severity") == "critical"
-            and details.get("fuel_pressure_psi", {}).get("severity") == "critical"):
+    if (
+        details.get("bus_voltage_v", {}).get("severity") == "critical"
+        and details.get("fuel_pressure_psi", {}).get("severity") == "critical"
+    ):
         score += 10
 
     score = round(min(score, 100), 1)

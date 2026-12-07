@@ -20,7 +20,7 @@ class Engine:
         self.rpm = 3000
         self.status = "NORMAL"
 
-# The method simulates the engine overheating.
+    # The method simulates the engine overheating.
     def overheat(self):
 
         # Increase the simulated engine temperature above the maximum allowed temperature.

@@ -8,9 +8,46 @@ MANUAL_FOLDER = os.path.join(os.path.dirname(os.path.dirname(__file__)), "manual
 
 # Very common words that do not help to find the right page, so they are ignored.
 COMMON_WORDS = {
-    "a", "an", "and", "are", "as", "at", "be", "by", "can", "do", "does", "for", "from", "how", "if", "in",
-    "is", "it", "of", "on", "or", "should", "the", "then", "there", "this", "to", "was", "what", "when",
-    "which", "why", "with", "will", "my", "i", "not", "no", "so", "that",
+    "a",
+    "an",
+    "and",
+    "are",
+    "as",
+    "at",
+    "be",
+    "by",
+    "can",
+    "do",
+    "does",
+    "for",
+    "from",
+    "how",
+    "if",
+    "in",
+    "is",
+    "it",
+    "of",
+    "on",
+    "or",
+    "should",
+    "the",
+    "then",
+    "there",
+    "this",
+    "to",
+    "was",
+    "what",
+    "when",
+    "which",
+    "why",
+    "with",
+    "will",
+    "my",
+    "i",
+    "not",
+    "no",
+    "so",
+    "that",
 }
 
 
@@ -33,6 +70,7 @@ def get_words(text):
 # The Passage class represents one paragraph of the manual and remembers which page it came from.
 class Passage:
 
+    # Saves the page, the title and the text of the passage and counts its words.
     def __init__(self, page_number, title, text):
         self.page_number = page_number
         self.title = title
@@ -48,6 +86,7 @@ class Passage:
 # It uses TF-IDF, which gives a high score to words that appear often in a passage but in few passages overall.
 class ManualSearch:
 
+    # Reads the manual pages from the folder and prepares the word counts for the search.
     def __init__(self, folder=MANUAL_FOLDER):
         self.passages = []
 
@@ -114,12 +153,14 @@ class ManualSearch:
         for passage in self.passages:
             score = self.get_similarity(question_weights, self.get_weights(passage.word_counts))
             if score > 0:
-                results.append({
-                    "page": passage.page_number,
-                    "title": passage.title,
-                    "text": passage.text,
-                    "score": round(score, 3),
-                })
+                results.append(
+                    {
+                        "page": passage.page_number,
+                        "title": passage.title,
+                        "text": passage.text,
+                        "score": round(score, 3),
+                    }
+                )
 
         results.sort(key=lambda result: result["score"], reverse=True)
         return results[:top_count]

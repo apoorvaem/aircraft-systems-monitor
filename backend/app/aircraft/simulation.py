@@ -2,13 +2,7 @@
 class Simulation:
 
     # Creates a Simulation object that connects the current scenario with the aircraft systems.
-    def __init__(
-            self,
-            scenario,
-            engine,
-            fuel_system,
-            electrical_system
-    ):
+    def __init__(self, scenario, engine, fuel_system, electrical_system):
         # Stores the selected aircraft operating scenario.
         self.scenario = scenario
 
@@ -20,7 +14,6 @@ class Simulation:
 
         # Stores the ElectricalSystem object so the simulation can modify electrical behavior.
         self.electrical_system = electrical_system
-
 
     # This method updates the aircraft system values based on the selected operating scenario.
     def update(self):
