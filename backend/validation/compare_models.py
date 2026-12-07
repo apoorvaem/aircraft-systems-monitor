@@ -6,7 +6,7 @@ import random
 from app.risk_score import calculate_risk
 from app.simulator import SENSORS
 
-from .independent_risk_score import RULES, risk
+from .independent_risk_score import risk
 
 
 # Collects the sets of sensor values that are used to compare the two versions.
@@ -26,8 +26,13 @@ def make_test_cases(random_count=5000, seed=1):
         cases.append({name: typical[name][state] for name, state in zip(sensor_names, states)})
 
     # Values exactly on each limit, just below it and just above it. Mistakes with > and >= show up here.
-    limits = {"engine_temp_c": [90, 100], "engine_rpm": [4500, 5500], "fuel_level_pct": [20, 10],
-              "fuel_pressure_psi": [40, 10], "bus_voltage_v": [26, 24]}
+    limits = {
+        "engine_temp_c": [90, 100],
+        "engine_rpm": [4500, 5500],
+        "fuel_level_pct": [20, 10],
+        "fuel_pressure_psi": [40, 10],
+        "bus_voltage_v": [26, 24],
+    }
     for sensor_name, limit_list in limits.items():
         for limit in limit_list:
             for value in [limit - 0.001, limit, limit + 0.001]:
@@ -59,8 +64,13 @@ def find_differences(cases=None):
         app_result = calculate_risk(case)
         other_score, other_level = risk(case)
         if app_result["score"] != other_score or app_result["level"] != other_level:
-            differences.append({"values": case, "app": (app_result["score"], app_result["level"]),
-                                "independent": (other_score, other_level)})
+            differences.append(
+                {
+                    "values": case,
+                    "app": (app_result["score"], app_result["level"]),
+                    "independent": (other_score, other_level),
+                }
+            )
     return differences
 
 

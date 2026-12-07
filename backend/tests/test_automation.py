@@ -2,7 +2,6 @@
 import os
 
 from app.csv_loader import clean_rows
-from app.reports import get_summary, write_events_csv, write_report
 from .conftest import ADMIN, VIEWER
 
 SAMPLE_FILE = os.path.join(os.path.dirname(os.path.dirname(__file__)), "sample_data", "readings.csv")
@@ -36,8 +35,12 @@ def test_summary_and_report_with_no_data(client):
 # After a fault the summary should count the readings and events, and the CSV should list the events.
 def test_summary_counts_readings_and_events(client):
     device_id = client.post("/devices", json={"name": "FSM-001"}, headers=ADMIN).json()["id"]
-    client.post("/devices/" + str(device_id) + "/scenario", params={"name": "electrical_fault", "steps": 4}, headers=ADMIN)
-    client.post("/devices/" + str(device_id) + "/readings", json={"sensor": "bus_voltage_v", "value": -5}, headers=ADMIN)
+    client.post(
+        "/devices/" + str(device_id) + "/scenario", params={"name": "electrical_fault", "steps": 4}, headers=ADMIN
+    )
+    client.post(
+        "/devices/" + str(device_id) + "/readings", json={"sensor": "bus_voltage_v", "value": -5}, headers=ADMIN
+    )
 
     summary = client.get("/reports/summary", headers=VIEWER).json()
     assert summary["readings"] == 21
