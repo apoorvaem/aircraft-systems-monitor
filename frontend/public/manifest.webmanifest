@@ -1,0 +1,9 @@
+{
+  "name": "Flight Systems Monitor",
+  "short_name": "FSM",
+  "display": "standalone",
+  "start_url": "/",
+  "background_color": "#E9ECEF",
+  "theme_color": "#14283F",
+  "icons": []
+}
