@@ -3,6 +3,8 @@ SIMULATED PROJECT MANUAL. This text was written for the project and is not real 
 
 The fuel level sensor reports the fuel level as a percentage. A level at or below 20 percent raises a warning and a level at or below 10 percent raises a critical alert. The normal level at the start of the simulation is 75 percent.
 
-The high altitude scenario uses extra fuel because the engine works harder, so the fuel level drops faster during that scenario.
+The engine uses more fuel when it works harder, so the fuel level drops faster while the engine speed is high.
 
 If the fuel level is low, plan to refuel and check the fuel consumption. A fuel level below zero is not possible, so a negative reading means the sensor has failed and the reading is marked as invalid.
+
+A fuel level that keeps falling much faster than the engine uses fuel, while the fuel pump pressure and the electrical power stay normal, means a fuel line is leaking. Patch the fuel line. Topping up the fuel does not stop a leak, it only gives the leak more fuel to lose.

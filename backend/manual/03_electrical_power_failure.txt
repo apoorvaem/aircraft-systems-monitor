@@ -6,3 +6,5 @@ The bus voltage sensor reports the voltage of the electrical system. The normal 
 The fuel pump needs electrical power. When the electrical system has a critical power failure, the fuel pump stops, the fuel pressure drops to zero and the fuel system becomes critical. The engine can not get enough fuel, so the engine status changes to warning.
 
 During a power failure, restore electrical power first. Do not try to fix the fuel system or the engine until the voltage is back to normal. Once the voltage is restored, the fuel pressure and the engine status return to normal by themselves.
+
+To tell a real power failure from a false reading, look at the fuel pump pressure. In a real failure the voltage falls first and the fuel pump pressure drops to zero after it. Reset the power unit.

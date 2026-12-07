@@ -6,7 +6,7 @@ QUESTIONS = [
     ("The engine temperature went over 100, is that critical?", 1),
     ("How hot is too hot for the engine?", 1),
     ("What is the warning limit for the fuel level?", 2),
-    ("Why does the fuel drop faster at high altitude?", 2),
+    ("Why does the fuel drop faster when the engine works harder?", 2),
     ("When should I plan to refuel?", 2),
     ("What happens to the fuel pump when electrical power is lost?", 3),
     ("What is the normal voltage of the electrical system?", 3),

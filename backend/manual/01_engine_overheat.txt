@@ -3,6 +3,8 @@ SIMULATED PROJECT MANUAL. This text was written for the project and is not real 
 
 The engine temperature sensor reports the engine temperature in degrees Celsius. A reading above 90 raises a warning and a reading at or above 100 raises a critical alert. The normal operating temperature in the simulation is about 72 degrees.
 
-A high engine temperature can be caused by a heavy workload, such as the engine stress scenario or high altitude flight. It can also be caused by a sensor fault, so check that the reading is valid before taking action.
+A high engine temperature can be caused by the engine working too hard, such as a high engine speed on the ground. It can also be caused by a sensor fault, so check that the reading is valid before taking action.
 
-If the temperature is critical, reduce the engine workload first. Then wait for the temperature to fall below 90 and reset the engine. Record the event in the event log.
+If the temperature is critical, reduce the engine workload first. Then wait for the temperature to fall below 90 and reset the engine.
+
+When the engine temperature and the engine speed rise together, the engine is working too hard. Cut the engine speed and let the engine cool. The fuel and the electrical system are not the cause.
