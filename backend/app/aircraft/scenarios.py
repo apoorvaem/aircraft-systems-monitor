@@ -1,7 +1,9 @@
 # Stores information about aircraft operating scenarios.
 
+# Represents one failure scenario with a name and a short description.
 class Scenario:
 
+    # Saves the name and the description of the scenario.
     def __init__(self, name, description):
         self.name = name
         self.description = description

@@ -4,7 +4,7 @@ import math
 from app.simulator import SENSORS, Simulator, calibrate, is_valid
 
 
-# The same seed should always create the same readings.
+# The same number should always create the same readings.
 def test_same_seed_gives_same_readings():
     assert Simulator(seed=1).step() == Simulator(seed=1).step()
 

@@ -9,6 +9,7 @@ from app.db import SessionLocal
 from app.main import save_reading, setup_database
 
 
+# Loads the file, saves the good rows and prints how many rows were saved and rejected.
 def main(file_path):
     setup_database()
     good_rows, rejected_rows = clean_rows(file_path)

@@ -6,6 +6,7 @@ import random
 # The Sensor class stores the details of one simulated sensor.
 class Sensor:
 
+    # Saves the details of the sensor.
     def __init__(self, name, unit, normal_value, noise, min_value, max_value):
 
         # The name of the sensor and the unit it is measured in.
@@ -59,7 +60,7 @@ def is_valid(sensor, value):
 # The Simulator class creates simulated sensor readings for one device.
 class Simulator:
 
-    # A seed can be given so the same readings are made each time, which makes the tests repeatable.
+    # A number can be given so the same readings are made each time, which makes the tests repeatable.
     def __init__(self, seed=None):
         self.random = random.Random(seed)
 
