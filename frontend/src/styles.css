@@ -1,0 +1,1663 @@
+/* Design tokens. These are the colours, sizes and spaces used everywhere, so the look can be changed in one place.
+   The look is a night console: deep blue-black, pale moonlight text, amber for "check soon", red for "act now" and sea-glass green for normal. */
+:root {
+  /* The palette. It comes from a sunrise poster: black-maroon sky, hot pink, coral, orange, peach and cream,
+     with a twilight violet as the cool colour that balances all the warm ones.
+     The -rgb versions are the same colours as plain numbers, used where a see-through colour is needed. */
+  --black: #130708;
+  --wine: #4a1428;
+  --magenta: #e0457b;
+  --pink: #f27aa8;
+  --blush: #f7b0c6;
+  --coral: #ff6b5e;
+  --orange: #fa9a4b;
+  --amber: #ffc266;
+  --peach: #ffd2b0;
+  --cream: #fff1ea;
+  --lilac: #c4a6f2;
+  --indigo: #2c2160;
+
+  --pink-rgb: 242, 122, 168;
+  --wine-rgb: 74, 20, 40;
+  --panel-rgb: 38, 16, 24;
+  --black-rgb: 19, 7, 8;
+  --cream-rgb: 255, 241, 234;
+  --orange-rgb: 250, 154, 75;
+  --coral-rgb: 255, 107, 94;
+  --lilac-rgb: 196, 166, 242;
+  --indigo-rgb: 90, 70, 190;
+
+  /* Roles. These names are used by the rest of the stylesheet. */
+  --color-page: var(--black);
+  --color-panel: rgba(var(--panel-rgb), 0.78);
+  --color-panel-high: rgba(var(--wine-rgb), 0.7);
+  --color-ink: var(--cream);
+  --color-muted: #cdaab2;
+  --color-line: rgba(var(--pink-rgb), 0.38);
+  --color-line-strong: rgba(var(--pink-rgb), 0.75);
+  --color-action: var(--orange);
+  --color-action-dark: #ffbb82;
+  --color-action-text: #2b0f05;
+  --color-ok: var(--lilac);
+  --color-ok-soft: rgba(var(--lilac-rgb), 0.16);
+  --color-warning: var(--amber);
+  --color-warning-soft: rgba(255, 194, 102, 0.15);
+  --color-critical: #ff6272;
+  --color-critical-soft: rgba(255, 98, 114, 0.18);
+  --glow: 0 0 18px rgba(var(--orange-rgb), 0.4);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 40px;
+
+  --radius: 4px;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bodoni Moda", "Didot", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-script: "Pinyon Script", "Snell Roundhand", cursive;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-image: radial-gradient(ellipse at 50% -10%, rgba(var(--wine-rgb), 0.9), transparent 60%);
+  background-attachment: fixed;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--color-ink);
+  background-color: var(--color-page);
+}
+
+/* Faint scan lines over everything, like an old screen. They do not block clicks. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
+}
+
+/* The backdrop is a glowing grid on the floor. It sits behind everything. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.grid-floor {
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  bottom: -8vh;
+  height: 55vh;
+  background-image: linear-gradient(rgba(var(--indigo-rgb), 0.9) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--indigo-rgb), 0.9) 1px, transparent 1px);
+  background-size: 64px 64px;
+  transform: perspective(380px) rotateX(62deg);
+  transform-origin: bottom;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 85%);
+  mask-image: linear-gradient(to top, #000 0%, transparent 85%);
+  opacity: 0.6;
+}
+
+.horizon-glow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 45vh;
+  background: radial-gradient(ellipse at 50% 100%, rgba(var(--coral-rgb), 0.28), rgba(var(--orange-rgb), 0.12) 40%, transparent 70%);
+}
+
+.shell {
+  position: relative;
+  z-index: 1;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.15;
+  margin: 0 0 var(--space-2);
+  letter-spacing: 0.02em;
+}
+
+h1 {
+  font-size: 2.6rem;
+  font-weight: 500;
+}
+
+h2 {
+  font-size: 1.6rem;
+}
+
+h3 {
+  font-size: 1.2rem;
+  margin-top: var(--space-3);
+}
+
+p {
+  margin: 0 0 var(--space-3);
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* The top bar holds the name, the night clock and the menu. */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  background: rgba(var(--black-rgb), 0.8);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--color-line);
+  padding: var(--space-1) var(--space-4);
+}
+
+.brand {
+  font-family: "Courier Prime", "Courier New", monospace;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--cream);
+}
+
+.topbar nav {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.content {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+
+/* The night clock. The thin bar under the time fills up as the night goes on, until first light. */
+.clock {
+  position: relative;
+  min-width: 220px;
+}
+
+.clock-face {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  justify-content: space-between;
+}
+
+.clock-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.clock-time {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.9rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 18px rgba(var(--orange-rgb), 0.65);
+  transition: color 0.4s;
+}
+
+.clock-late {
+  color: var(--color-critical);
+}
+
+.clock-hit .clock-time {
+  color: var(--color-critical);
+}
+
+.dawn-bar {
+  position: relative;
+  height: 4px;
+  margin-top: 6px;
+  background: var(--color-line);
+  border-radius: 2px;
+}
+
+.dawn-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--wine), var(--magenta), var(--orange), var(--peach));
+  box-shadow: 0 0 10px rgba(var(--orange-rgb), 0.7);
+  border-radius: 2px;
+  transition: width 0.3s linear;
+}
+
+.clock-notice {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin: 18px 0 0;
+  padding: 0;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--color-critical);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.clock-notice:not(:empty) {
+  background: var(--color-critical-soft);
+  border: 1px solid var(--color-critical);
+  border-radius: var(--radius);
+  padding: 6px 12px;
+  animation: notice-in 0.25s ease-out;
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Buttons. The main button is filled, and the quiet button only has an outline. */
+button {
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--color-action);
+  color: var(--color-action-text);
+  border: 1px solid var(--color-action);
+  border-radius: var(--radius);
+  padding: 10px 18px;
+  min-height: 44px;
+}
+
+button:hover:not(:disabled) {
+  background: var(--color-action-dark);
+  box-shadow: var(--glow);
+}
+
+button:disabled {
+  background: rgba(var(--panel-rgb), 0.8);
+  border-color: rgba(var(--panel-rgb), 0.8);
+  color: #6c7a90;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--color-warning);
+  outline-offset: 2px;
+}
+
+.quiet-button {
+  background: transparent;
+  color: var(--color-ink);
+  border-color: var(--color-line-strong);
+}
+
+.quiet-button:hover:not(:disabled) {
+  background: var(--color-panel-high);
+}
+
+.nav-button {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  background: transparent;
+  color: var(--color-muted);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+}
+
+.nav-button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--color-ink);
+}
+
+.nav-button.active {
+  color: var(--color-ink);
+  border-bottom-color: var(--color-action);
+}
+
+.link-button {
+  background: none;
+  border: 0;
+  color: var(--color-action);
+  padding: 0;
+  min-height: 0;
+  margin-bottom: var(--space-3);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.link-button:hover:not(:disabled) {
+  background: none;
+  color: var(--color-action-dark);
+}
+
+.big-button {
+  font-size: 1.15rem;
+  padding: 14px 32px;
+  min-height: 52px;
+}
+
+.row {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* A panel looks like a screen on a control panel: a thin glowing frame with small brackets in the corners. */
+.panel,
+.strip {
+  position: relative;
+  background-color: var(--color-panel);
+  background-image:
+    linear-gradient(var(--cream), var(--cream)), linear-gradient(var(--cream), var(--cream)), linear-gradient(var(--cream), var(--cream)), linear-gradient(var(--cream), var(--cream)),
+    linear-gradient(var(--cream), var(--cream)), linear-gradient(var(--cream), var(--cream)), linear-gradient(var(--cream), var(--cream)), linear-gradient(var(--cream), var(--cream));
+  background-position:
+    left top,
+    left top,
+    right top,
+    right top,
+    left bottom,
+    left bottom,
+    right bottom,
+    right bottom;
+  background-size:
+    14px 1px,
+    1px 14px,
+    14px 1px,
+    1px 14px,
+    14px 1px,
+    1px 14px,
+    14px 1px,
+    1px 14px;
+  background-repeat: no-repeat;
+  border: 1px solid var(--color-line);
+  box-shadow:
+    inset 0 0 40px rgba(var(--wine-rgb), 0.25),
+    0 0 22px rgba(var(--wine-rgb), 0.3);
+  backdrop-filter: blur(3px);
+}
+
+.panel {
+  border-radius: 2px;
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.alert,
+.error {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--color-critical-soft);
+  border: 1px solid var(--color-critical);
+  color: #ffe0e4;
+}
+
+/* The opening. A poster: the title in chrome script, a radio on a dark desk. */
+.briefing {
+  position: relative;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: var(--space-3) 0 var(--space-5);
+  text-align: center;
+}
+
+.title-wrap {
+  position: relative;
+  display: inline-block;
+  margin-top: var(--space-4);
+}
+
+/* The title is lettered in script and filled with a band of light and dark, so it looks like polished metal. */
+.title-chrome {
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(4.6rem, 15vw, 8.6rem);
+  line-height: 1.2;
+  padding: 0 0.12em 0.3em;
+  margin: 0 0 -0.3em;
+  letter-spacing: 0;
+  background: linear-gradient(180deg, #fff7f2 0%, var(--peach) 28%, var(--pink) 46%, #7a2a42 53%, var(--orange) 68%, #fff7f2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 22px rgba(var(--orange-rgb), 0.55)) drop-shadow(0 0 2px rgba(255, 255, 255, 0.5));
+  animation: title-in 1.8s ease-out both;
+}
+
+@keyframes title-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+    filter: blur(8px) drop-shadow(0 0 0 transparent);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.sparkle {
+  position: absolute;
+  fill: #ffffff;
+  filter: drop-shadow(0 0 6px rgba(255, 220, 235, 0.9));
+  animation: twinkle 3.2s ease-in-out infinite;
+}
+
+.sparkle-a {
+  width: 34px;
+  height: 34px;
+  left: 4%;
+  top: 22%;
+}
+
+.sparkle-b {
+  width: 22px;
+  height: 22px;
+  right: 6%;
+  top: 8%;
+  animation-delay: 1.4s;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.6) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(20deg);
+  }
+}
+
+.tagline {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.5rem;
+  line-height: 1.35;
+  margin: 0 auto var(--space-4);
+  color: var(--cream);
+}
+
+.tagline span {
+  display: block;
+}
+
+.radio {
+  position: relative;
+  max-width: 620px;
+  margin: 0 auto var(--space-4);
+}
+
+.radio-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 28px rgba(var(--pink-rgb), 0.35));
+}
+
+.radio-antenna {
+  stroke: var(--pink);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.radio-light {
+  fill: var(--color-critical);
+  animation: blink 2.4s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.radio-body {
+  fill: #2a1217;
+  stroke: var(--pink);
+  stroke-width: 2;
+}
+
+.radio-inner {
+  fill: var(--black);
+  stroke: rgba(var(--pink-rgb), 0.35);
+}
+
+.radio-slot {
+  stroke: #44202a;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.radio-dial {
+  fill: #2a1217;
+  stroke: var(--pink);
+  stroke-width: 3;
+}
+
+.radio-pointer {
+  stroke: var(--cream);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.radio-mark {
+  stroke: var(--pink);
+  stroke-width: 2;
+}
+
+/* The display sits on top of the drawing. The message is typed here in pale pink light. */
+.radio-screen:focus-visible {
+  outline: 3px solid var(--color-warning);
+  outline-offset: 2px;
+}
+
+.radio-screen {
+  position: absolute;
+  left: 34%;
+  right: 6.5%;
+  top: 22%;
+  bottom: 31%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 var(--space-3);
+  text-align: left;
+  background: rgba(var(--black-rgb), 0.95);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 26px rgba(var(--wine-rgb), 0.8),
+    0 0 14px rgba(var(--orange-rgb), 0.25);
+  font-family: var(--font-mono);
+  font-size: clamp(0.62rem, 1.9vw, 0.95rem);
+  line-height: 1.45;
+  color: var(--cream);
+  text-shadow: 0 0 8px rgba(var(--cream-rgb), 0.55);
+}
+
+.radio-line {
+  margin: 0;
+}
+
+.radio-cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--cream);
+  animation: blink 1s steps(1) infinite;
+}
+
+.tags {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-4);
+}
+
+.tag {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1rem;
+  letter-spacing: 0.03em;
+  padding: 4px 14px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 2px;
+  color: var(--cream);
+  background: rgba(var(--wine-rgb), 0.55);
+}
+
+.rules {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--color-muted);
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-4);
+}
+
+/* The fleet. */
+.board-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+}
+
+.strips {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: 220px 1fr auto;
+  gap: var(--space-3);
+  align-items: center;
+  border-left: 5px solid var(--color-ok);
+  border-radius: 2px;
+  padding: var(--space-3);
+  margin-bottom: var(--space-2);
+  transition: opacity 0.4s;
+}
+
+.strip-warning {
+  border-left-color: var(--color-warning);
+}
+
+.strip-critical,
+.strip-failed {
+  border-left-color: var(--color-critical);
+}
+
+/* An aircraft that is dealt with is dimmed, so the open ones stand out. */
+.strip-solved,
+.strip-grounded,
+.strip-failed {
+  opacity: 0.6;
+}
+
+.strip-open {
+  border-left-color: var(--pink);
+}
+
+.crew-line {
+  color: var(--color-muted);
+  font-size: 0.95rem;
+  max-width: 60ch;
+}
+
+.strip-grounded {
+  border-left-color: var(--pink);
+}
+
+.strip-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.45rem;
+  letter-spacing: 0.01em;
+}
+
+.check {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+
+.check circle {
+  stroke: var(--color-ok);
+  stroke-width: 2;
+}
+
+.check polyline {
+  stroke: var(--color-ok);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.strip-text {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.summary h2 {
+  font-size: 2rem;
+}
+
+.rank {
+  font-size: 1.2rem;
+}
+
+/* The case screen. */
+.case-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-2);
+}
+
+.case-header h1 {
+  margin: 0;
+}
+
+.stats {
+  display: flex;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.stats dt {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.stats dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 500;
+}
+
+.crew-report {
+  border-left: 2px solid var(--pink);
+  background: linear-gradient(90deg, rgba(var(--wine-rgb), 0.5), transparent);
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-ink);
+  max-width: 70ch;
+}
+
+.time-log {
+  margin-bottom: var(--space-3);
+  color: var(--color-muted);
+}
+
+.step-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 var(--space-1);
+}
+
+.step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--color-action);
+  color: var(--color-action);
+  font-size: 1.1rem;
+  box-shadow: var(--glow);
+}
+
+.instruction {
+  color: var(--color-muted);
+  margin-bottom: var(--space-3);
+}
+
+.case-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.case-grid .panel {
+  margin-bottom: 0;
+}
+
+.full-manual {
+  margin-top: var(--space-3);
+}
+
+.full-manual summary,
+.manual-page summary,
+.time-log summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.wait {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-top: var(--space-3);
+}
+
+/* The evidence table. The numbers are lined up so they are easy to compare. */
+.table-wrapper {
+  overflow-x: auto;
+  margin-bottom: var(--space-3);
+}
+
+table.evidence {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+table.evidence th,
+table.evidence td {
+  text-align: left;
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--color-line);
+  white-space: nowrap;
+  font-weight: 400;
+}
+
+table.evidence thead th {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  font-weight: 500;
+  border-bottom: 1px solid var(--color-line-strong);
+}
+
+table.evidence .number {
+  font-variant-numeric: tabular-nums;
+}
+
+.moved {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+
+.moved.steady {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.row-selected {
+  background: var(--color-panel-high);
+}
+
+.sensor-button {
+  background: none;
+  border: 0;
+  color: var(--color-ink);
+  font-weight: 600;
+  padding: 0;
+  min-height: 0;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-underline-offset: 3px;
+}
+
+.sensor-button:hover:not(:disabled) {
+  background: none;
+  text-decoration-color: var(--color-action);
+}
+
+.normal-note {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.sparkline {
+  width: 72px;
+  height: 30px;
+  display: block;
+}
+
+.sparkline polyline {
+  stroke: var(--color-ok);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.spark-warning polyline {
+  stroke: var(--color-warning);
+}
+
+.spark-critical polyline {
+  stroke: var(--color-critical);
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.badge-ok {
+  background: var(--color-ok-soft);
+  color: var(--color-ok);
+}
+
+.badge-warning {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.badge-critical {
+  background: var(--color-critical-soft);
+  color: var(--color-critical);
+}
+
+.chart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.chart-line {
+  stroke: var(--color-ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 5px rgba(var(--cream-rgb), 0.7));
+}
+
+.chart-dot {
+  fill: var(--color-ink);
+}
+
+.chart-axis {
+  font-size: 11px;
+  fill: var(--color-muted);
+}
+
+.limit-warning {
+  stroke: var(--color-warning);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.limit-critical {
+  stroke: var(--color-critical);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+/* The choices for the cause and the repair. */
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  border: 0;
+  padding: 0;
+  margin: 0 0 var(--space-3);
+}
+
+.choices-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.choice {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 500;
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
+  border-radius: 2px;
+  padding: var(--space-3);
+  margin: 0;
+  cursor: pointer;
+}
+
+.choice:hover {
+  border-color: var(--color-line-strong);
+}
+
+.choice-picked {
+  border-color: var(--color-action);
+  background: rgba(var(--orange-rgb), 0.14);
+}
+
+.choice input {
+  accent-color: var(--color-action);
+  width: 18px;
+  height: 18px;
+}
+
+.debrief h2 {
+  font-size: 2rem;
+}
+
+.debrief ol {
+  padding-left: 1.2rem;
+}
+
+.debrief li p {
+  margin: var(--space-1) 0;
+}
+
+.plain-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-3);
+}
+
+/* The manual. */
+.ask {
+  max-width: 640px;
+  margin-bottom: var(--space-4);
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-weight: 600;
+  margin-bottom: var(--space-3);
+}
+
+.lead {
+  max-width: 64ch;
+  color: var(--color-muted);
+}
+
+textarea {
+  font: inherit;
+  font-weight: 400;
+  padding: 10px;
+  color: var(--color-ink);
+  background: var(--color-panel);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 2px;
+}
+
+.manual-page {
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.manual-page p {
+  margin: var(--space-2) 0;
+}
+
+/* On a phone the strips and the case screen are stacked. */
+@media (max-width: 780px) {
+  .strip {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+
+  .strip button {
+    justify-self: start;
+  }
+
+  .case-grid,
+  .choices,
+  .choices-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel {
+    padding: var(--space-3);
+  }
+
+  h1 {
+    font-size: 2rem;
+  }
+
+  .content {
+    padding: var(--space-3);
+  }
+
+  .topbar {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .clock-notice {
+    white-space: normal;
+    width: 240px;
+  }
+
+  .grid-floor {
+    height: 40vh;
+  }
+
+  .radio-screen {
+    left: 31%;
+    right: 5%;
+    top: 20%;
+    bottom: 29%;
+    padding: 0 var(--space-2);
+    gap: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  .backdrop,
+  .topbar {
+    display: none;
+  }
+}
+
+/* The state of the clock, written next to its name. */
+.clock-state {
+  margin-left: var(--space-1);
+  color: var(--color-action);
+}
+
+/* Messages that explain what is happening or why a button cannot be used yet. */
+.loading,
+.disabled-reason {
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.disabled-reason {
+  margin: var(--space-2) 0 0;
+}
+
+.how-to {
+  margin-bottom: var(--space-3);
+  color: var(--color-muted);
+}
+
+.how-to summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.how-to ul {
+  margin: var(--space-2) 0 0;
+  padding-left: 1.2rem;
+}
+
+/* The question that asks the player to confirm before grounding an aircraft. */
+.confirm {
+  border: 1px solid var(--color-critical);
+  background: var(--color-critical-soft);
+  border-radius: 2px;
+  padding: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.confirm p {
+  margin-bottom: var(--space-2);
+}
+
+/* The debrief after an aircraft is done. It is split into blocks, so the eye can find each part quickly. */
+.debrief-title {
+  font-size: 2rem;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-line);
+  margin-bottom: var(--space-3);
+}
+
+.debrief-solved {
+  color: var(--lilac);
+}
+
+.debrief-grounded {
+  color: var(--amber);
+}
+
+.debrief-out_of_time,
+.debrief-failed {
+  color: var(--color-critical);
+}
+
+.story-box {
+  background: linear-gradient(90deg, rgba(var(--wine-rgb), 0.7), transparent);
+  border-left: 3px solid var(--pink);
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.story-box h3 {
+  margin-top: 0;
+}
+
+.story-box p {
+  margin-bottom: var(--space-2);
+  max-width: 68ch;
+}
+
+.answer-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.answer-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--color-line-strong);
+  background: rgba(var(--panel-rgb), 0.9);
+}
+
+.answer-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-action);
+}
+
+.answer-card strong {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.25rem;
+}
+
+.questions {
+  list-style: none;
+  counter-reset: question;
+  padding: 0;
+  margin: 0 0 var(--space-3);
+}
+
+.questions li {
+  counter-increment: question;
+  position: relative;
+  margin: 0 0 var(--space-3) var(--space-3);
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--color-line);
+}
+
+.questions li::before {
+  content: counter(question);
+  position: absolute;
+  left: -14px;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--black);
+  border: 1px solid var(--color-action);
+  color: var(--color-action);
+  font-family: var(--font-display);
+  text-align: center;
+  line-height: 24px;
+}
+
+.questions h4 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 1rem;
+  margin: 0 0 var(--space-1);
+  color: var(--color-action);
+}
+
+.questions p {
+  max-width: 68ch;
+}
+
+.manual-quote {
+  margin: var(--space-1) 0 0;
+  padding: var(--space-2) var(--space-3);
+  background: rgba(var(--black-rgb), 0.5);
+  border-left: 2px solid var(--color-line-strong);
+  font-size: 0.92rem;
+  color: var(--color-muted);
+}
+
+.manual-quote p {
+  margin-bottom: var(--space-2);
+}
+
+.manual-quote cite {
+  display: block;
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+}
+
+.time-table {
+  border-collapse: collapse;
+  margin-bottom: var(--space-3);
+  min-width: 280px;
+}
+
+.time-table td {
+  padding: 6px var(--space-3) 6px 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.time-table .number {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.time-table tfoot td {
+  font-weight: 600;
+  border-bottom: 0;
+  border-top: 1px solid var(--color-line-strong);
+}
+
+/* The morning report. It ends the night, so the rank is shown large. */
+.morning {
+  max-width: 760px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.morning-headline {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.4rem;
+  color: var(--cream);
+}
+
+.morning-count {
+  margin-bottom: var(--space-3);
+}
+
+.morning-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-4);
+  text-align: left;
+}
+
+.morning-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-left: 4px solid var(--lilac);
+  background: rgba(var(--panel-rgb), 0.7);
+  margin-bottom: var(--space-2);
+}
+
+.morning-grounded {
+  border-left-color: var(--amber);
+}
+
+.morning-out_of_time,
+.morning-failed {
+  border-left-color: var(--color-critical);
+}
+
+@media (max-width: 780px) {
+  .answer-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .morning-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* The rank ladder. All three ranks are shown, then the ones that were not earned fade away. */
+.rank-ladder {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: var(--space-4);
+  margin: var(--space-4) auto;
+  animation: rank-in 0.8s ease both;
+}
+
+.rank-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-line);
+  background: rgba(var(--panel-rgb), 0.85);
+  max-width: 260px;
+  overflow: hidden;
+  transition:
+    opacity 1s ease,
+    max-width 1.2s ease,
+    padding 1.2s ease,
+    margin 1.2s ease,
+    border-width 1.2s ease,
+    transform 1.2s ease,
+    box-shadow 1.2s ease;
+}
+
+.rank-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.rank-name {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.rank-picked .rank-step {
+  opacity: 0;
+  max-width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  border-width: 0;
+  margin-left: calc(var(--space-4) * -1);
+}
+
+.rank-picked .rank-earned {
+  opacity: 1;
+  max-width: 420px;
+  padding: var(--space-4) var(--space-5, 40px);
+  border-width: 1px;
+  margin-left: 0;
+  border-color: var(--color-line-strong);
+  box-shadow: 0 0 44px rgba(var(--orange-rgb), 0.3);
+  transform: scale(1.12);
+}
+
+.rank-picked .rank-earned .rank-name {
+  font-size: 3.6rem;
+  background: linear-gradient(180deg, #fff7f2, var(--peach) 40%, var(--orange));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding: 0 0.1em;
+}
+
+@keyframes rank-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.morning-end {
+  animation: rank-in 0.8s ease both;
+}
+
+/* The screen that says the night is over when the player ran out of time. */
+.first-light {
+  position: relative;
+  max-width: 560px;
+  margin: 8vh auto 0;
+  text-align: center;
+}
+
+.first-light-text {
+  position: relative;
+  z-index: 2;
+}
+
+.first-light h1 {
+  font-size: 3.4rem;
+  background: linear-gradient(180deg, #fff7f2, var(--amber) 60%, var(--orange));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding: 0 0.1em 0.3em;
+  margin-bottom: -0.2em;
+  animation: rank-in 1.6s ease 1s both;
+}
+
+.first-light p {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.4rem;
+  margin-bottom: var(--space-4);
+  animation: rank-in 1.6s ease 1.6s both;
+}
+
+.first-light .big-button {
+  animation: rank-in 1.6s ease 2.2s both;
+}
+
+/* The sky changes colour over the night colours, from the bottom up. It is fixed to the window, behind the text. */
+.dawn-wash {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(60, 20, 50, 0.95) 0%, rgba(150, 50, 70, 0.7) 40%, rgba(255, 140, 90, 0.6) 80%, rgba(255, 200, 120, 0.7) 100%);
+  animation: sky-change 3.5s ease both;
+}
+
+/* The sun rises from below the bottom of the window and stops low over the horizon. */
+.sunrise {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  width: min(560px, 90vw);
+  margin-left: calc(min(560px, 90vw) / -2);
+  z-index: 0;
+  pointer-events: none;
+  animation: sun-rise 4.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.sun-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: translateY(45%);
+}
+
+.sun-ray {
+  stroke: #ffd48f;
+  stroke-width: 6;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+@keyframes sky-change {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sun-rise {
+  from {
+    transform: translateY(100%);
+    opacity: 0.3;
+  }
+}
+
+/* The morning colours. They are used for the whole ending, so the player can see the night is over. */
+:root[data-dawn="true"] {
+  --wine-rgb: 120, 38, 62;
+  --panel-rgb: 52, 22, 34;
+  --indigo-rgb: 255, 170, 110;
+  --color-page: #2a1018;
+  --color-line: rgba(255, 194, 102, 0.45);
+  --color-line-strong: rgba(255, 194, 102, 0.85);
+  --color-action: #ffc266;
+  --color-action-dark: #ffd48f;
+  --color-action-text: #2b1405;
+}
+
+:root[data-dawn="true"] body {
+  background-image: linear-gradient(180deg, rgba(60, 20, 50, 0.95) 0%, rgba(150, 50, 70, 0.6) 40%, rgba(255, 140, 90, 0.5) 80%, rgba(255, 200, 120, 0.55) 100%);
+}
+
+:root[data-dawn="true"] .horizon-glow {
+  background: radial-gradient(ellipse at 50% 100%, rgba(255, 194, 102, 0.6), rgba(255, 140, 90, 0.3) 45%, transparent 75%);
+  height: 70vh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rank-step,
+  .rank-ladder,
+  .morning-end,
+  .first-light h1,
+  .first-light p,
+  .first-light .big-button,
+  .dawn-wash,
+  .sunrise {
+    transition: none;
+    animation: none;
+  }
+}
+
+.morning-row strong {
+  margin-right: var(--space-2);
+}
+
+/* The line on the chart that separates the last flight from the ground tests. */
+.chart-divider {
+  stroke: var(--color-line-strong);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+/* The Confirm Repair button is lavender while it cannot be pressed yet, so it still looks like part of the screen. */
+.confirm-button:disabled {
+  background: rgba(var(--lilac-rgb), 0.28);
+  border-color: rgba(var(--lilac-rgb), 0.5);
+  color: var(--lilac);
+}
