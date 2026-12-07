@@ -11,8 +11,9 @@ def make_device(client):
 
 # Sends one reading for a device.
 def send_reading(client, device_id, sensor, value):
-    return client.post("/devices/" + str(device_id) + "/readings",
-                       json={"sensor": sensor, "value": value}, headers=ADMIN)
+    return client.post(
+        "/devices/" + str(device_id) + "/readings", json={"sensor": sensor, "value": value}, headers=ADMIN
+    )
 
 
 # The health check does not need an API key.
@@ -109,9 +110,11 @@ def test_changing_a_threshold_changes_the_alerts(client):
 # A simulation with a fault on the engine temperature should create an alert and a critical status.
 def test_simulation_with_a_fault_creates_an_alert(client):
     device_id = make_device(client)
-    response = client.post("/devices/" + str(device_id) + "/simulate",
-                           params={"ticks": 5, "seed": 1, "fault_sensor": "engine_temp_c", "fault_drift": 50},
-                           headers=ADMIN)
+    response = client.post(
+        "/devices/" + str(device_id) + "/simulate",
+        params={"ticks": 5, "seed": 1, "fault_sensor": "engine_temp_c", "fault_drift": 50},
+        headers=ADMIN,
+    )
     assert response.status_code == 201
 
     # 5 ticks of 5 sensors is 25 readings.
@@ -137,8 +140,9 @@ def test_reading_limit_and_missing_device(client):
 # The electrical fault scenario should cut the fuel pressure, so alerts appear for both sensors.
 def test_electrical_fault_scenario_creates_alerts_on_several_sensors(client):
     device_id = make_device(client)
-    response = client.post("/devices/" + str(device_id) + "/scenario",
-                           params={"name": "electrical_fault", "steps": 4}, headers=ADMIN)
+    response = client.post(
+        "/devices/" + str(device_id) + "/scenario", params={"name": "electrical_fault", "steps": 4}, headers=ADMIN
+    )
     assert response.status_code == 201
 
     events = client.get("/events", headers=VIEWER).json()
@@ -156,8 +160,11 @@ def test_normal_scenario_is_quiet_and_a_trigger_creates_an_event(client):
     client.post("/devices/" + str(device_id) + "/scenario", params={"name": "normal", "steps": 3}, headers=ADMIN)
     assert client.get("/events", headers=VIEWER).json() == []
 
-    client.post("/devices/" + str(device_id) + "/scenario",
-                params={"name": "normal", "trigger": "engine_overheat"}, headers=ADMIN)
+    client.post(
+        "/devices/" + str(device_id) + "/scenario",
+        params={"name": "normal", "trigger": "engine_overheat"},
+        headers=ADMIN,
+    )
     events = client.get("/events", headers=VIEWER).json()
     assert any(event["sensor"] == "engine_temp_c" for event in events)
 
@@ -168,3 +175,23 @@ def test_unknown_scenario_and_trigger_are_rejected(client):
     url = "/devices/" + str(device_id) + "/scenario"
     assert client.post(url, params={"name": "x"}, headers=ADMIN).status_code == 422
     assert client.post(url, params={"trigger": "x"}, headers=ADMIN).status_code == 422
+
+
+# The React app runs on a different address, so the API must allow it to send requests from the browser.
+def test_cors_allows_the_react_app(client):
+    response = client.options(
+        "/devices",
+        headers={
+            "Origin": "http://localhost:5173",
+            "Access-Control-Request-Method": "GET",
+            "Access-Control-Request-Headers": "x-api-key",
+        },
+    )
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+    # An address that is not on the list should not be allowed.
+    other = client.options(
+        "/devices", headers={"Origin": "http://evil.example", "Access-Control-Request-Method": "GET"}
+    )
+    assert "access-control-allow-origin" not in other.headers
