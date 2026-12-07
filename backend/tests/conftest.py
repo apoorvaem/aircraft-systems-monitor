@@ -7,6 +7,10 @@ import tempfile
 temp_file = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
 os.environ["DATABASE_URL"] = "sqlite:///" + temp_file.name
 
+# The live simulation and the demo aircraft are off, so every test starts with an empty database and nothing changes by itself.
+os.environ["FSM_LIVE"] = "0"
+os.environ["FSM_SEED"] = "0"
+
 import pytest
 from fastapi.testclient import TestClient
 
